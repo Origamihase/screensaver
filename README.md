@@ -32,3 +32,26 @@ cd .github/compat
 npm ci
 npm run check
 ```
+
+## Tageszeit
+
+Die Szene folgt der Tageszeit in Wien: Morgenrot, Tag mit wandernder Sonne, Abendrot und Nacht mit Mond und Sternen. Sonnenauf- und -untergang entsprechen den echten Zeiten des jeweiligen Tages.
+
+Weil der TV-Browser kein JavaScript ausführt, kennt die Seite die Uhrzeit nicht selbst. Der Tagesablauf ist deshalb eine 24-Stunden-CSS-Animation. Der Deploy-Workflow wird alle 15 Minuten von einem externen Taktgeber gestartet und setzt mit [`build.mjs`](.github/daytime/build.mjs) die Keyframes für die heutigen Sonnenzeiten und den Startpunkt auf die aktuelle Wiener Uhrzeit. Die Zeitzone `Europe/Vienna` berücksichtigt die Sommerzeit automatisch. Die Seite im Repo enthält einen Standardstand (12:00 Uhr, Sonne 07:00–17:00 Uhr).
+
+### Externer Taktgeber einrichten
+
+GitHub-Zeitpläne laufen oft verspätet oder fallen aus. Deshalb startet ein externer Dienst den Deploy:
+
+1. Auf GitHub unter *Settings → Developer settings → Fine-grained personal access tokens* ein Token nur für dieses Repository anlegen, Berechtigung **Actions: Read and write**.
+2. Bei [cron-job.org](https://cron-job.org) einen Cronjob anlegen: alle 15 Minuten, Methode `POST`, URL `https://api.github.com/repos/Origamihase/screensaver/actions/workflows/deploy-pages.yml/dispatches`.
+3. Header: `Authorization: Bearer <Token>`, `Accept: application/vnd.github+json`. Body: `{"ref":"main"}`.
+
+Der GitHub-Zeitplan (stündlich) bleibt als Rückfallebene. GitHub deaktiviert ihn, wenn im Repository 60 Tage lang nichts passiert; dann im Tab „Actions“ wieder aktivieren.
+
+Zum Testen eine bestimmte Uhrzeit erzeugen:
+
+```
+node .github/daytime/build.mjs index.html --at 2026-06-21T19:30:00Z
+node .github/daytime/build.mjs index.html --default   # zurück zum Standardstand
+```

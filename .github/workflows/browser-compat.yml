@@ -34,3 +34,12 @@ jobs:
       - name: Check page against target browser
         working-directory: .github/compat
         run: npm run check
+
+      - name: Check generated time-of-day CSS (winter and summer)
+        working-directory: .github/compat
+        run: |
+          for at in 2026-01-15T12:00:00Z 2026-07-15T01:30:00Z; do
+            cp ../../index.html "$RUNNER_TEMP/tod.html"
+            node ../daytime/build.mjs "$RUNNER_TEMP/tod.html" --at "$at"
+            node check.mjs "$RUNNER_TEMP/tod.html"
+          done
