@@ -90,10 +90,11 @@
     .moon{
       position:absolute; left:50%; margin-left:-55px; top:24%; top:24vh;
       width:7vw; height:7vw; min-width:60px; min-height:60px; max-width:110px; max-height:110px;
-      border-radius:50%;
-      background:var(--haze-50); pointer-events:none;
+      pointer-events:none;
       transform:translate(35vw,26vh);   /* tagsüber hinter dem Horizont */
     }
+    /* Mondphase: nur der beleuchtete Teil wird gezeichnet (Haze), der Rest bleibt Himmel */
+    .moon svg{ display:block; width:100%; height:100%; overflow:visible; fill:var(--haze-50) }
     /* Nachthimmel: alles darin ist nur nachts sichtbar (Deckkraft folgt der Tageszeit) */
     .night{ position:absolute; top:0; right:0; bottom:0; left:0; pointer-events:none; opacity:0 }
     .stars{
@@ -442,7 +443,9 @@
       <span class="shooting s1"></span>
       <span class="shooting s2"></span>
     </div>
-    <div class="moon" aria-hidden="true"></div>
+    <div class="moon" aria-hidden="true">
+      <svg viewBox="-50 -50 100 100" aria-hidden="true"><!-- @moon:start --><circle r="50"/><!-- @moon:end --></svg>
+    </div>
     <div class="sun" aria-hidden="true"></div>
 
     <!-- Vögel (CHARCOAL) – Schwärme in V-Formation -->

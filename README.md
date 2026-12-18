@@ -55,3 +55,7 @@ Zum Testen eine bestimmte Uhrzeit erzeugen:
 node .github/daytime/build.mjs index.html --at 2026-06-21T19:30:00Z
 node .github/daytime/build.mjs index.html --default   # zurück zum Standardstand
 ```
+
+### Mondphase
+
+Beim Deploy berechnet `build.mjs` auch die aktuelle Mondphase (aus dem mittleren synodischen Monat, Genauigkeit etwa ±½ Tag) und zeichnet nur den beleuchteten Teil des Mondes, so wie man ihn von Wien aus sieht: zunehmend rechts, abnehmend links. Bei Neumond ist kein Mond zu sehen.

@@ -18,6 +18,7 @@ const TZ = 'Europe/Vienna';
 const LAT = 48.2082, LON = 16.3738;          // Wien
 const LEAD_SECONDS = 10 * 60;                // Vorlauf: Seite ist beim Laden im Schnitt ~10 min alt (Deploy alle 15 min + Cache)
 const START = '/* @daytime:start */', END = '/* @daytime:end */';
+const MOON_START = '<!-- @moon:start -->', MOON_END = '<!-- @moon:end -->';
 
 const rad = (d) => (d * Math.PI) / 180, deg = (r) => (r * 180) / Math.PI;
 
@@ -36,6 +37,27 @@ export function sunTimes(date, lat = LAT, lon = LON) {
   const w = deg(Math.acos(Math.max(-1, Math.min(1, cosW))));
   const toMs = (j) => (j - 2440587.5) * 86400000;
   return { rise: new Date(toMs(jTransit - w / 360)), set: new Date(toMs(jTransit + w / 360)) };
+}
+
+// Mondphase: Alter seit Neumond (Tage) und beleuchteter Anteil, aus dem mittleren synodischen Monat.
+// Bezug: Neumond am 6. Januar 2000, 18:14 UTC. Genauigkeit etwa ±0,5 Tage – für die Darstellung genügt das.
+const SYNODIC = 29.530588853;
+const NEW_MOON_REF = Date.UTC(2000, 0, 6, 18, 14);
+export function moonPhase(date) {
+  const age = ((((date.getTime() - NEW_MOON_REF) / 86400000) % SYNODIC) + SYNODIC) % SYNODIC;
+  const fraction = (1 - Math.cos((2 * Math.PI * age) / SYNODIC)) / 2;
+  return { age, fraction, waxing: age < SYNODIC / 2 };
+}
+
+// SVG-Form des beleuchteten Teils (Kreis mit Radius 50 um 0,0), wie man ihn von der
+// Nordhalbkugel sieht: zunehmend rechts beleuchtet, abnehmend links.
+export function moonShape({ fraction, waxing }) {
+  if (fraction < 0.02) return '';                                 // Neumond: nichts zu sehen
+  if (fraction > 0.98) return '<circle r="50"/>';                 // Vollmond
+  const r = 50, rx = +(r * Math.abs(1 - 2 * fraction)).toFixed(2);
+  const s = waxing ? 1 : 0;                                       // Außenkante auf der beleuchteten Seite
+  const t = (fraction < 0.5) === waxing ? 0 : 1;                  // Schattengrenze: Sichel oder Dreiviertel
+  return `<path d="M0,-${r} A${r},${r} 0 0 ${s} 0,${r} A${rx},${r} 0 0 ${t} 0,-${r} Z"/>`;
 }
 
 // Stunde (mit Nachkommastellen) in Wiener Ortszeit – inkl. Sommerzeit
@@ -110,11 +132,13 @@ const isMain = process.argv[1] && import.meta.url.endsWith(process.argv[1].split
 if (isMain) {
   const [file, ...args] = process.argv.slice(2);
   if (!file) { console.error('Aufruf: node build.mjs <index.html> [--at ISO | --default]'); process.exit(2); }
-  let opts;
+  let opts, moon;
   if (args[0] === '--default') {
     opts = { rise: 7, set: 17, nowHours: 12, lead: 0 };
+    moon = { fraction: 1, waxing: true };
   } else {
     const now = args[0] === '--at' ? new Date(args[1]) : new Date();
+    moon = moonPhase(now);
     const noon = new Date(now); noon.setUTCHours(11, 0, 0, 0);
     const { rise, set } = sunTimes(noon);
     opts = { rise: localHours(rise), set: localHours(set), nowHours: localHours(now) };
@@ -123,6 +147,11 @@ if (isMain) {
   const a = html.indexOf(START), b = html.indexOf(END);
   if (a < 0 || b < 0) { console.error(`Marker ${START} … ${END} fehlen in ${file}`); process.exit(1); }
   const block = buildBlock(opts);
-  fs.writeFileSync(file, html.slice(0, a) + block.trimStart() + html.slice(b + END.length));
+  let out = html.slice(0, a) + block.trimStart() + html.slice(b + END.length);
+  const ma = out.indexOf(MOON_START), mb = out.indexOf(MOON_END);
+  if (ma < 0 || mb < 0) { console.error(`Marker ${MOON_START} … ${MOON_END} fehlen in ${file}`); process.exit(1); }
+  out = out.slice(0, ma + MOON_START.length) + moonShape(moon) + out.slice(mb);
+  fs.writeFileSync(file, out);
   console.log(block.split('\n')[1].trim());
+  console.log(`Mond: ${Math.round(moon.fraction * 100)} % beleuchtet, ${moon.waxing ? 'zunehmend' : 'abnehmend'}`);
 }
