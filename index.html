@@ -121,20 +121,37 @@
       100% { transform:translateX(-90%) }
     }
 
-    .flock svg{ position:absolute; width:28px; height:14px; }
-    .flock.far  svg{ fill:var(--charcoal-25) }
-    .flock.mid  svg{ fill:var(--charcoal-70) }
-    .flock.near svg{ fill:var(--charcoal-100) }
+    .flock svg{
+      position:absolute; width:28px; height:14px;
+      overflow:visible;
+      --s:1;                       /* Grundgröße je Vogel (Formation) */
+      transform-origin:50% 45%;
+      transform:scale(var(--s));
+      animation:flap .9s ease-in-out infinite;
+    }
+    .flock.far  svg{ fill:var(--charcoal-25); animation-duration:1.1s }
+    .flock.mid  svg{ fill:var(--charcoal-70); animation-duration:.95s }
+    .flock.near svg{ fill:var(--charcoal-100); animation-duration:.8s }
 
-    /* V-Formation: Höhe steigt zur Mitte, fällt nach rechts wieder ab */
-    .flock svg:nth-child(1){ left:6%;  top:18%; transform:scale(1.00) }
-    .flock svg:nth-child(2){ left:14%; top:22%; transform:scale(0.92) }
-    .flock svg:nth-child(3){ left:22%; top:26%; transform:scale(1.04) }
-    .flock svg:nth-child(4){ left:34%; top:30%; transform:scale(0.96) }
-    .flock svg:nth-child(5){ left:46%; top:30%; transform:scale(1.00) }
-    .flock svg:nth-child(6){ left:58%; top:26%; transform:scale(0.94) }
-    .flock svg:nth-child(7){ left:70%; top:22%; transform:scale(1.02) }
-    .flock svg:nth-child(8){ left:84%; top:18%; transform:scale(0.90) }
+    /* Flügelschlag: Flügel klappen von oben (V) über flach nach unten (Λ) und zurück.
+       Ein leichtes Auf und Ab des Körpers macht die Bewegung lebendiger. */
+    @keyframes flap{
+      0%   { transform:translateY(0)     scale(var(--s)) scaleY(1)    }
+      45%  { transform:translateY(-6%)   scale(var(--s)) scaleY(-.55) }
+      55%  { transform:translateY(-6%)   scale(var(--s)) scaleY(-.55) }
+      100% { transform:translateY(0)     scale(var(--s)) scaleY(1)    }
+    }
+
+    /* V-Formation: Höhe steigt zur Mitte, fällt nach rechts wieder ab.
+       Versetzte Startzeiten, damit nicht alle Vögel im Gleichtakt schlagen. */
+    .flock svg:nth-child(1){ left:6%;  top:18%; --s:1.00; animation-delay:-.00s }
+    .flock svg:nth-child(2){ left:14%; top:22%; --s:0.92; animation-delay:-.31s }
+    .flock svg:nth-child(3){ left:22%; top:26%; --s:1.04; animation-delay:-.67s }
+    .flock svg:nth-child(4){ left:34%; top:30%; --s:0.96; animation-delay:-.12s }
+    .flock svg:nth-child(5){ left:46%; top:30%; --s:1.00; animation-delay:-.53s }
+    .flock svg:nth-child(6){ left:58%; top:26%; --s:0.94; animation-delay:-.24s }
+    .flock svg:nth-child(7){ left:70%; top:22%; --s:1.02; animation-delay:-.78s }
+    .flock svg:nth-child(8){ left:84%; top:18%; --s:0.90; animation-delay:-.41s }
     /* ========= 6) Logo ========= */
     .logo-mark{
       position:absolute; left:50%; bottom:8%; bottom:8vh; transform:translateX(-50%);
@@ -145,7 +162,7 @@
 
     /* ========= 7) Reduced Motion ========= */
     @media (prefers-reduced-motion: reduce){
-      .cloud, .hill, .flock{ animation: none !important; }
+      .cloud, .hill, .flock, .flock svg{ animation: none !important; }
     }
   </style>
 </head>
@@ -153,7 +170,7 @@
   <!-- Wiederverwendbare Pfade: 1× definiert, mehrfach via <use> referenziert. -->
   <svg aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute" tabindex="-1">
     <defs>
-      <symbol id="bird" viewBox="0 0 24 12">
+      <symbol id="bird" viewBox="0 0 12 12">
         <path d="M0,2 L6,10 L12,2 L10,2 L6,7 L2,2 Z"/>
       </symbol>
       <symbol id="cloud1" viewBox="0 0 1200 160">
@@ -197,34 +214,34 @@
     <!-- Vögel (CHARCOAL) – V-Form -->
     <div class="birds" aria-hidden="true">
       <div class="flock far">
-        <svg class="birdV" viewBox="0 0 24 12" aria-hidden="true"><use href="#bird"/></svg>
-        <svg class="birdV" viewBox="0 0 24 12" aria-hidden="true"><use href="#bird"/></svg>
-        <svg class="birdV" viewBox="0 0 24 12" aria-hidden="true"><use href="#bird"/></svg>
-        <svg class="birdV" viewBox="0 0 24 12" aria-hidden="true"><use href="#bird"/></svg>
-        <svg class="birdV" viewBox="0 0 24 12" aria-hidden="true"><use href="#bird"/></svg>
-        <svg class="birdV" viewBox="0 0 24 12" aria-hidden="true"><use href="#bird"/></svg>
-        <svg class="birdV" viewBox="0 0 24 12" aria-hidden="true"><use href="#bird"/></svg>
-        <svg class="birdV" viewBox="0 0 24 12" aria-hidden="true"><use href="#bird"/></svg>
+        <svg class="birdV" viewBox="0 0 12 12" aria-hidden="true"><use href="#bird"/></svg>
+        <svg class="birdV" viewBox="0 0 12 12" aria-hidden="true"><use href="#bird"/></svg>
+        <svg class="birdV" viewBox="0 0 12 12" aria-hidden="true"><use href="#bird"/></svg>
+        <svg class="birdV" viewBox="0 0 12 12" aria-hidden="true"><use href="#bird"/></svg>
+        <svg class="birdV" viewBox="0 0 12 12" aria-hidden="true"><use href="#bird"/></svg>
+        <svg class="birdV" viewBox="0 0 12 12" aria-hidden="true"><use href="#bird"/></svg>
+        <svg class="birdV" viewBox="0 0 12 12" aria-hidden="true"><use href="#bird"/></svg>
+        <svg class="birdV" viewBox="0 0 12 12" aria-hidden="true"><use href="#bird"/></svg>
       </div>
       <div class="flock mid">
-        <svg class="birdV" viewBox="0 0 24 12" aria-hidden="true"><use href="#bird"/></svg>
-        <svg class="birdV" viewBox="0 0 24 12" aria-hidden="true"><use href="#bird"/></svg>
-        <svg class="birdV" viewBox="0 0 24 12" aria-hidden="true"><use href="#bird"/></svg>
-        <svg class="birdV" viewBox="0 0 24 12" aria-hidden="true"><use href="#bird"/></svg>
-        <svg class="birdV" viewBox="0 0 24 12" aria-hidden="true"><use href="#bird"/></svg>
-        <svg class="birdV" viewBox="0 0 24 12" aria-hidden="true"><use href="#bird"/></svg>
-        <svg class="birdV" viewBox="0 0 24 12" aria-hidden="true"><use href="#bird"/></svg>
-        <svg class="birdV" viewBox="0 0 24 12" aria-hidden="true"><use href="#bird"/></svg>
+        <svg class="birdV" viewBox="0 0 12 12" aria-hidden="true"><use href="#bird"/></svg>
+        <svg class="birdV" viewBox="0 0 12 12" aria-hidden="true"><use href="#bird"/></svg>
+        <svg class="birdV" viewBox="0 0 12 12" aria-hidden="true"><use href="#bird"/></svg>
+        <svg class="birdV" viewBox="0 0 12 12" aria-hidden="true"><use href="#bird"/></svg>
+        <svg class="birdV" viewBox="0 0 12 12" aria-hidden="true"><use href="#bird"/></svg>
+        <svg class="birdV" viewBox="0 0 12 12" aria-hidden="true"><use href="#bird"/></svg>
+        <svg class="birdV" viewBox="0 0 12 12" aria-hidden="true"><use href="#bird"/></svg>
+        <svg class="birdV" viewBox="0 0 12 12" aria-hidden="true"><use href="#bird"/></svg>
       </div>
       <div class="flock near">
-        <svg class="birdV" viewBox="0 0 24 12" aria-hidden="true"><use href="#bird"/></svg>
-        <svg class="birdV" viewBox="0 0 24 12" aria-hidden="true"><use href="#bird"/></svg>
-        <svg class="birdV" viewBox="0 0 24 12" aria-hidden="true"><use href="#bird"/></svg>
-        <svg class="birdV" viewBox="0 0 24 12" aria-hidden="true"><use href="#bird"/></svg>
-        <svg class="birdV" viewBox="0 0 24 12" aria-hidden="true"><use href="#bird"/></svg>
-        <svg class="birdV" viewBox="0 0 24 12" aria-hidden="true"><use href="#bird"/></svg>
-        <svg class="birdV" viewBox="0 0 24 12" aria-hidden="true"><use href="#bird"/></svg>
-        <svg class="birdV" viewBox="0 0 24 12" aria-hidden="true"><use href="#bird"/></svg>
+        <svg class="birdV" viewBox="0 0 12 12" aria-hidden="true"><use href="#bird"/></svg>
+        <svg class="birdV" viewBox="0 0 12 12" aria-hidden="true"><use href="#bird"/></svg>
+        <svg class="birdV" viewBox="0 0 12 12" aria-hidden="true"><use href="#bird"/></svg>
+        <svg class="birdV" viewBox="0 0 12 12" aria-hidden="true"><use href="#bird"/></svg>
+        <svg class="birdV" viewBox="0 0 12 12" aria-hidden="true"><use href="#bird"/></svg>
+        <svg class="birdV" viewBox="0 0 12 12" aria-hidden="true"><use href="#bird"/></svg>
+        <svg class="birdV" viewBox="0 0 12 12" aria-hidden="true"><use href="#bird"/></svg>
+        <svg class="birdV" viewBox="0 0 12 12" aria-hidden="true"><use href="#bird"/></svg>
       </div>
     </div>
 
