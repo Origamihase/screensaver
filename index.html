@@ -225,7 +225,7 @@
       will-change:transform; animation:hill 140s linear infinite;
     }
     .horizon svg{width:50%; height:100%; flex:0 0 50%; shape-rendering:geometricPrecision; fill:currentColor}
-    .hills{ position:absolute; left:0; right:0; bottom:0; height:60%; height:60vh; pointer-events:none; contain:layout paint }
+    .hills{ position:absolute; left:0; right:0; bottom:0; height:60%; height:60vh; min-height:560px; pointer-events:none; contain:layout paint }
     .hill{
       position:absolute; left:0; bottom:0;
       width:200%; display:flex; will-change:transform;
@@ -233,7 +233,10 @@
     .hill svg{width:50%; height:100%; flex:0 0 50%; shape-rendering:geometricPrecision; fill:currentColor}
 
     .h1{ color:var(--vanguard-70); height:125%; bottom:0; animation:hill 70s linear infinite }
-    .h2{ color:var(--vanguard-100);height:96.67%; bottom:0; animation:hill 52s linear infinite reverse }
+    /* Vorderster Hügel (Vanguard 100) liegt immer hinter dem ganzen Logo:
+       Sein tiefstes Tal liegt bei 42,3 % seiner Höhe über dem Boden. Mit mindestens
+       540 px Höhe sind das ≥ 228 px – über der Logo-Oberkante (96 px + 96 px Abstand). */
+    .h2{ color:var(--vanguard-100);height:96.67%; min-height:540px; bottom:0; animation:hill 52s linear infinite reverse }
 
     @keyframes hill{from{transform:translateX(0)} to{transform:translateX(-50%)}}
 
