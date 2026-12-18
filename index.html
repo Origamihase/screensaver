@@ -49,7 +49,8 @@
     }
 
     .clouds{z-index:1}
-    .sun,.moon,.stars{z-index:1}
+    .sun,.moon,.night{z-index:1}
+    .fireflies{z-index:4}
     .meadow-base,.horizon{z-index:2}
     .hills{z-index:3}
     .birds{z-index:4}
@@ -93,9 +94,11 @@
       background:var(--haze-50); pointer-events:none;
       transform:translate(35vw,26vh);   /* tagsüber hinter dem Horizont */
     }
+    /* Nachthimmel: alles darin ist nur nachts sichtbar (Deckkraft folgt der Tageszeit) */
+    .night{ position:absolute; top:0; right:0; bottom:0; left:0; pointer-events:none; opacity:0 }
     .stars{
       position:absolute; left:0; top:0; width:3px; height:3px; border-radius:50%;
-      background:var(--haze-50); pointer-events:none; opacity:0;
+      background:var(--haze-50);
       box-shadow:
         6vw 4vh var(--haze-50),  14vw 11vh var(--haze-50), 21vw 3vh var(--haze-50),  27vw 17vh var(--haze-50),
         33vw 8vh var(--haze-50), 39vw 22vh var(--haze-50), 44vw 5vh var(--haze-50),  51vw 14vh var(--haze-50),
@@ -104,18 +107,72 @@
         10vw 24vh var(--haze-50), 18vw 29vh var(--haze-50), 48vw 28vh var(--haze-50), 88vw 30vh var(--haze-50);
     }
 
+    /* Funkelnde Sterne: einzelne, etwas größere Sterne werden langsam heller und dunkler */
+    .twinkle{
+      position:absolute; width:4px; height:4px; border-radius:50%; background:var(--haze-50);
+      animation:twinkle 4s ease-in-out infinite alternate;
+    }
+    .twinkle:nth-child(2){ left:9vw;  top:8vh;  animation-duration:3.1s; animation-delay:-1.2s }
+    .twinkle:nth-child(3){ left:24vw; top:13vh; animation-duration:4.7s; animation-delay:-2.9s }
+    .twinkle:nth-child(4){ left:36vw; top:3vh;  animation-duration:3.6s; animation-delay:-.4s }
+    .twinkle:nth-child(5){ left:59vw; top:10vh; animation-duration:5.2s; animation-delay:-3.8s }
+    .twinkle:nth-child(6){ left:71vw; top:24vh; animation-duration:4.1s; animation-delay:-1.9s }
+    .twinkle:nth-child(7){ left:82vw; top:6vh;  animation-duration:3.3s; animation-delay:-2.4s }
+    .twinkle:nth-child(8){ left:93vw; top:17vh; animation-duration:4.9s; animation-delay:-.9s }
+    @keyframes twinkle{ from{ opacity:.15 } to{ opacity:1 } }
+
+    /* Sternschnuppen: kurze Haze-Spur, selten (zwei Bahnen mit 47 s und 71 s Zyklus) */
+    .shooting{
+      position:absolute; width:12vw; height:3px; opacity:0;
+      background:linear-gradient(to right, rgba(243,241,240,1), rgba(243,241,240,0));  /* Haze 50 → transparent */
+      animation:shoot 47s linear infinite;
+    }
+    .shooting.s1{ left:70vw; top:5vh }
+    .shooting.s2{ left:45vw; top:2vh; animation-duration:71s; animation-delay:-30s }
+    @keyframes shoot{
+      0%   { opacity:0; transform:translate(0,0) rotate(-16deg) }
+      .5%  { opacity:1 }
+      2.5% { opacity:0; transform:translate(-30vw,15vh) rotate(-16deg) }
+      100% { opacity:0; transform:translate(-30vw,15vh) rotate(-16deg) }
+    }
+
+    /* Glühwürmchen: Haze-Punkte schweben über den Hügeln und glimmen (Logo-Bereich bleibt frei) */
+    .fireflies{ position:absolute; left:0; right:0; bottom:0; height:45%; height:45vh; pointer-events:none; opacity:0 }
+    .fly{
+      position:absolute; width:8px; height:8px; border-radius:50%;
+      background:var(--haze-50); box-shadow:0 0 14px 5px rgba(243,241,240,.55);
+      animation:ff-move 16s ease-in-out infinite alternate, ff-glow 2.8s ease-in-out infinite alternate;
+    }
+    .fly:nth-child(1) { left:6vw;  top:22% }
+    .fly:nth-child(2) { left:14vw; top:55%; animation-duration:19s,3.4s; animation-delay:-4s,-1s }
+    .fly:nth-child(3) { left:22vw; top:35%; animation-duration:13s,2.2s; animation-delay:-9s,-.6s }
+    .fly:nth-child(4) { left:29vw; top:70%; animation-duration:21s,3.9s; animation-delay:-2s,-2.1s }
+    .fly:nth-child(5) { left:68vw; top:30%; animation-duration:17s,2.6s; animation-delay:-11s,-1.4s }
+    .fly:nth-child(6) { left:75vw; top:62%; animation-duration:14s,3.1s; animation-delay:-6s,-.2s }
+    .fly:nth-child(7) { left:84vw; top:44%; animation-duration:20s,2.4s; animation-delay:-13s,-1.8s }
+    .fly:nth-child(8) { left:92vw; top:25%; animation-duration:15s,3.6s; animation-delay:-3s,-2.7s }
+    .fly:nth-child(9) { left:40vw; top:18%; animation-duration:18s,2.9s; animation-delay:-8s,-.9s }
+    .fly:nth-child(10){ left:57vw; top:20%; animation-duration:22s,3.3s; animation-delay:-15s,-2.3s }
+    @keyframes ff-move{
+      0%   { transform:translate(0,0) }
+      33%  { transform:translate(2.5vw,-3vh) }
+      66%  { transform:translate(-1.5vw,-5vh) }
+      100% { transform:translate(1vw,-1vh) }
+    }
+    @keyframes ff-glow{ 0%{ opacity:.2 } 50%{ opacity:.25 } 100%{ opacity:1 } }
+
     /* ========= Tageszeit =========
        Ohne JavaScript kennt die Seite die Uhrzeit nicht. Der Tagesablauf ist deshalb eine
        24-Stunden-Animation; beim Deploy (alle 30 Minuten) setzt .github/daytime/build.mjs
        Keyframes (echte Sonnenzeiten für Wien) und Startpunkt (Wiener Uhrzeit inkl. Sommerzeit). */
-    body,.sun,.moon,.stars,.birds,.c1 svg,.c2 svg,.c3 svg{
+    body,.sun,.moon,.night,.fireflies,.birds,.c1 svg,.c2 svg,.c3 svg{
       animation-duration:86400s; animation-timing-function:linear; animation-iteration-count:infinite;
     }
     body{ animation-name:tod-sky }
     .c1 svg{ animation-name:tod-c1 }
     .c2 svg{ animation-name:tod-c2 }
     .c3 svg{ animation-name:tod-c3 }
-    .stars{ animation-name:tod-stars }
+    .night,.fireflies{ animation-name:tod-stars }
     .birds{ animation-name:tod-birds }
     .sun{ animation-name:tod-sun }
     .moon{ animation-name:tod-moon }
@@ -208,7 +265,7 @@
       95.66%{ transform:translate(-5.3vw,-15.4vh) }
       100%{ transform:translate(0.0vw,-16.0vh) }
     }
-    body,.sun,.moon,.stars,.birds,.c1 svg,.c2 svg,.c3 svg{ animation-delay:-43200s }
+    body,.sun,.moon,.night,.fireflies,.birds,.c1 svg,.c2 svg,.c3 svg{ animation-delay:-43200s }
     /* @daytime:end */
 
     /* ========= 4) Wiese (VANGUARD) ========= */
@@ -318,7 +375,8 @@
 
     /* ========= 7) Reduced Motion ========= */
     @media (prefers-reduced-motion: reduce){
-      .cloud, .hill, .horizon, .flock, .flock svg, .flock .wings{ animation: none !important; }
+      .cloud, .hill, .horizon, .flock, .flock svg, .flock .wings,
+      .twinkle, .shooting, .fly{ animation: none !important; }
     }
   </style>
 </head>
@@ -375,7 +433,15 @@
       </div>
     </div>
 
-    <div class="stars" aria-hidden="true"></div>
+    <!-- Nachthimmel: Sterne, funkelnde Sterne, Sternschnuppen -->
+    <div class="night" aria-hidden="true">
+      <div class="stars"></div>
+      <span class="twinkle"></span><span class="twinkle"></span><span class="twinkle"></span>
+      <span class="twinkle"></span><span class="twinkle"></span><span class="twinkle"></span>
+      <span class="twinkle"></span>
+      <span class="shooting s1"></span>
+      <span class="shooting s2"></span>
+    </div>
     <div class="moon" aria-hidden="true"></div>
     <div class="sun" aria-hidden="true"></div>
 
@@ -425,6 +491,12 @@
         <svg viewBox="0 0 1200 338" preserveAspectRatio="none" aria-hidden="true"><use href="#hill2" xlink:href="#hill2"/></svg>
         <svg viewBox="0 0 1200 338" preserveAspectRatio="none" aria-hidden="true"><use href="#hill2" xlink:href="#hill2"/></svg>
       </div>
+    </div>
+
+    <!-- Glühwürmchen (nur nachts) -->
+    <div class="fireflies" aria-hidden="true">
+      <span class="fly"></span><span class="fly"></span><span class="fly"></span><span class="fly"></span><span class="fly"></span>
+      <span class="fly"></span><span class="fly"></span><span class="fly"></span><span class="fly"></span><span class="fly"></span>
     </div>
 
     <!-- Logo -->
