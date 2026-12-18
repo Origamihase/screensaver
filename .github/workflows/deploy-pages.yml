@@ -16,8 +16,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  compat:
+    uses: ./.github/workflows/browser-compat.yml
+
   build:
     runs-on: ubuntu-latest
+    needs: compat
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4

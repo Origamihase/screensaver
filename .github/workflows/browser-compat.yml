@@ -1,0 +1,36 @@
+name: Browser-Kompatibilität (Samsung TV)
+
+# Prüft, ob die Seite im Ziel-Browser läuft:
+# Samsung Internet 2.1 auf Tizen 4.0 (Chromium 56), ohne JavaScript.
+# Läuft bei jedem Pull Request und wird vor jedem Deploy aufgerufen.
+
+on:
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  compat:
+    name: Chromium 56 ohne JavaScript
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: .github/compat/package-lock.json
+
+      - name: Install dependencies
+        working-directory: .github/compat
+        run: npm ci
+
+      - name: Check page against target browser
+        working-directory: .github/compat
+        run: npm run check

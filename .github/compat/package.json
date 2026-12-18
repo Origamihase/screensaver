@@ -1,0 +1,13 @@
+{
+  "name": "screensaver-browser-compat",
+  "private": true,
+  "description": "Prüft, ob die Seite im Ziel-Browser (Samsung Internet 2.1 / Tizen 4.0 = Chromium 56) ohne JavaScript läuft.",
+  "type": "module",
+  "scripts": {
+    "check": "node check.mjs"
+  },
+  "devDependencies": {
+    "@mdn/browser-compat-data": "6.1.5",
+    "postcss": "8.5.35"
+  }
+}
