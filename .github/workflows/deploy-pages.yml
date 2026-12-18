@@ -4,7 +4,14 @@ on:
   push:
     branches:
       - main
+  # Tageszeit: Die Seite wird regelmäßig neu veröffentlicht, damit der Tagesablauf zur
+  # aktuellen Wiener Uhrzeit und zu den heutigen Sonnenzeiten passt.
+  # Hauptauslöser ist ein externer Taktgeber (z. B. cron-job.org), der alle 15 Minuten
+  # workflow_dispatch über die GitHub-API aufruft (siehe README).
   workflow_dispatch:
+  # Rückfallebene, falls der externe Taktgeber ausfällt. GitHub-Zeitpläne laufen oft verspätet.
+  schedule:
+    - cron: "17 * * * *"
 
 permissions:
   contents: read
@@ -30,6 +37,14 @@ jobs:
         run: |
           mkdir -p public
           rsync -a --delete --exclude '.git' --exclude '.github' --exclude 'public' ./ public/
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set time of day (Vienna, incl. daylight saving time)
+        run: node .github/daytime/build.mjs public/index.html
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

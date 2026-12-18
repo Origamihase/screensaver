@@ -49,7 +49,7 @@
     }
 
     .clouds{z-index:1}
-    .sun{z-index:1}
+    .sun,.moon,.stars{z-index:1}
     .meadow-base,.horizon{z-index:2}
     .hills{z-index:3}
     .birds{z-index:4}
@@ -79,11 +79,137 @@
 
     /* Sonne: Ember nur als Akzent, halb hinter dem Horizont */
     .sun{
-      position:absolute; left:62%; top:24%; top:24vh;
+      position:absolute; left:50%; margin-left:-90px; top:24%; top:24vh;
       width:12vw; height:12vw; min-width:90px; min-height:90px; max-width:180px; max-height:180px;
       border-radius:50%;
       background:var(--ember-100); pointer-events:none;
     }
+
+    /* Mond (Haze) und Sterne (Haze-Punkte über box-shadow) für die Nacht */
+    .moon{
+      position:absolute; left:50%; margin-left:-55px; top:24%; top:24vh;
+      width:7vw; height:7vw; min-width:60px; min-height:60px; max-width:110px; max-height:110px;
+      border-radius:50%;
+      background:var(--haze-50); pointer-events:none;
+      transform:translate(35vw,26vh);   /* tagsüber hinter dem Horizont */
+    }
+    .stars{
+      position:absolute; left:0; top:0; width:3px; height:3px; border-radius:50%;
+      background:var(--haze-50); pointer-events:none; opacity:0;
+      box-shadow:
+        6vw 4vh var(--haze-50),  14vw 11vh var(--haze-50), 21vw 3vh var(--haze-50),  27vw 17vh var(--haze-50),
+        33vw 8vh var(--haze-50), 39vw 22vh var(--haze-50), 44vw 5vh var(--haze-50),  51vw 14vh var(--haze-50),
+        57vw 2vh var(--haze-50), 63vw 19vh var(--haze-50), 68vw 9vh var(--haze-50),  74vw 26vh var(--haze-50),
+        79vw 4vh var(--haze-50), 85vw 15vh var(--haze-50), 91vw 7vh var(--haze-50),  96vw 21vh var(--haze-50),
+        10vw 24vh var(--haze-50), 18vw 29vh var(--haze-50), 48vw 28vh var(--haze-50), 88vw 30vh var(--haze-50);
+    }
+
+    /* ========= Tageszeit =========
+       Ohne JavaScript kennt die Seite die Uhrzeit nicht. Der Tagesablauf ist deshalb eine
+       24-Stunden-Animation; beim Deploy (alle 30 Minuten) setzt .github/daytime/build.mjs
+       Keyframes (echte Sonnenzeiten für Wien) und Startpunkt (Wiener Uhrzeit inkl. Sommerzeit). */
+    body,.sun,.moon,.stars,.birds,.c1 svg,.c2 svg,.c3 svg{
+      animation-duration:86400s; animation-timing-function:linear; animation-iteration-count:infinite;
+    }
+    body{ animation-name:tod-sky }
+    .c1 svg{ animation-name:tod-c1 }
+    .c2 svg{ animation-name:tod-c2 }
+    .c3 svg{ animation-name:tod-c3 }
+    .stars{ animation-name:tod-stars }
+    .birds{ animation-name:tod-birds }
+    .sun{ animation-name:tod-sun }
+    .moon{ animation-name:tod-moon }
+    /* @daytime:start */
+    /* Erzeugt von .github/daytime/build.mjs – Sonne 07:00–17:00, Stand 12:00 (Wiener Zeit) */
+    @keyframes tod-sky{
+      0%{ background-color:#282828 }
+      26.042%{ background-color:#282828 }
+      29.167%{ background-color:#E7E4E2 }
+      32.292%{ background-color:#F3F1F0 }
+      66.667%{ background-color:#F3F1F0 }
+      69.792%{ background-color:#E7E4E2 }
+      71.875%{ background-color:#E7E4E2 }
+      75%{ background-color:#282828 }
+      100%{ background-color:#282828 }
+    }
+    @keyframes tod-c1{
+      0%{ color:#282828 }
+      26.042%{ color:#282828 }
+      29.167%{ color:#ECE9E7 }
+      71.875%{ color:#ECE9E7 }
+      75%{ color:#282828 }
+      100%{ color:#282828 }
+    }
+    @keyframes tod-c2{
+      0%{ color:#282828 }
+      26.042%{ color:#282828 }
+      29.167%{ color:#E7E4E2 }
+      71.875%{ color:#E7E4E2 }
+      75%{ color:#282828 }
+      100%{ color:#282828 }
+    }
+    @keyframes tod-c3{
+      0%{ color:#282828 }
+      26.042%{ color:#282828 }
+      29.167%{ color:#F9C6C4 }
+      32.292%{ color:#ECE9E7 }
+      66.667%{ color:#ECE9E7 }
+      69.792%{ color:#F9C6C4 }
+      71.875%{ color:#F9C6C4 }
+      75%{ color:#282828 }
+      100%{ color:#282828 }
+    }
+    @keyframes tod-stars{
+      0%{ opacity:1 }
+      26.042%{ opacity:1 }
+      29.167%{ opacity:0 }
+      71.875%{ opacity:0 }
+      75%{ opacity:1 }
+      100%{ opacity:1 }
+    }
+    @keyframes tod-birds{
+      0%{ opacity:0 }
+      27.083%{ opacity:0 }
+      29.167%{ opacity:1 }
+      70.833%{ opacity:1 }
+      73.958%{ opacity:0 }
+      100%{ opacity:0 }
+    }
+    @keyframes tod-sun{
+      0%{ transform:translate(-35vw,26vh) }
+      27.083%{ transform:translate(-35vw,26vh) }
+      29.167%{ transform:translate(-32.0vw,2.0vh) }
+      34.375%{ transform:translate(-24.0vw,-4.9vh) }
+      39.583%{ transform:translate(-16.0vw,-10.7vh) }
+      44.792%{ transform:translate(-8.0vw,-14.6vh) }
+      50%{ transform:translate(0.0vw,-16.0vh) }
+      55.208%{ transform:translate(8.0vw,-14.6vh) }
+      60.417%{ transform:translate(16.0vw,-10.7vh) }
+      65.625%{ transform:translate(24.0vw,-4.9vh) }
+      70.833%{ transform:translate(32.0vw,2.0vh) }
+      72.917%{ transform:translate(35vw,26vh) }
+      100%{ transform:translate(35vw,26vh) }
+    }
+    @keyframes tod-moon{
+      0%{ transform:translate(0.0vw,-16.0vh) }
+      4.34%{ transform:translate(5.3vw,-15.4vh) }
+      8.681%{ transform:translate(10.7vw,-13.6vh) }
+      13.021%{ transform:translate(16.0vw,-10.7vh) }
+      17.361%{ transform:translate(21.3vw,-7.0vh) }
+      21.701%{ transform:translate(26.7vw,-2.7vh) }
+      26.042%{ transform:translate(32.0vw,2.0vh) }
+      28.125%{ transform:translate(35vw,26vh) }
+      71.875%{ transform:translate(-35vw,26vh) }
+      73.958%{ transform:translate(-32.0vw,2.0vh) }
+      78.299%{ transform:translate(-26.7vw,-2.7vh) }
+      82.639%{ transform:translate(-21.3vw,-7.0vh) }
+      86.979%{ transform:translate(-16.0vw,-10.7vh) }
+      91.319%{ transform:translate(-10.7vw,-13.6vh) }
+      95.66%{ transform:translate(-5.3vw,-15.4vh) }
+      100%{ transform:translate(0.0vw,-16.0vh) }
+    }
+    body,.sun,.moon,.stars,.birds,.c1 svg,.c2 svg,.c3 svg{ animation-delay:-43200s }
+    /* @daytime:end */
 
     /* ========= 4) Wiese (VANGUARD) ========= */
     .meadow-base{
@@ -246,6 +372,8 @@
       </div>
     </div>
 
+    <div class="stars" aria-hidden="true"></div>
+    <div class="moon" aria-hidden="true"></div>
     <div class="sun" aria-hidden="true"></div>
 
     <!-- Vögel (CHARCOAL) – Schwärme in V-Formation -->
