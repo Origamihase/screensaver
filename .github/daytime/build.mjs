@@ -101,7 +101,7 @@ export function buildBlock({ rise, set, nowHours, lead = LEAD_SECONDS }) {
     keyframes('tod-birds', birds, 'opacity'),
     keyframes('tod-sun', sun, 'transform'),
     keyframes('tod-moon', moon, 'transform'),
-    `    body,.sun,.moon,.stars,.birds,.c1 svg,.c2 svg,.c3 svg{ animation-delay:-${delay}s }`,
+    `    body,.sun,.moon,.night,.fireflies,.birds,.c1 svg,.c2 svg,.c3 svg{ animation-delay:-${delay}s }`,
     `    ${END}`,
   ].join('\n');
 }
