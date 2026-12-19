@@ -94,11 +94,6 @@ export function buildBlock({ rise, set, nowHours, lead = LEAD_SECONDS }) {
 
   const sky = [[0, ch], [R - 0.75, ch], [R, '#E7E4E2' /* haze-100 */], [R + 0.75, '#F3F1F0' /* haze-50 */],
     [S - 1, '#F3F1F0' /* haze-50 */], [S - 0.25, '#E7E4E2' /* haze-100 */], [S + 0.25, '#E7E4E2' /* haze-100 */], [S + 1, ch], [24, ch]];
-  // Bergketten: tagsüber Haze, nachts im Himmelston (dunkle Silhouette, die Mond und Sterne verdeckt)
-  const mn = ch;
-  const band = (day) => [[0, mn], [R - 0.75, mn], [R, day], [S + 0.25, day], [S + 1, mn], [24, mn]];
-  const glow = [[0, mn], [R - 0.75, mn], [R, '#F9C6C4' /* ember-40 */], [R + 0.75, '#ECE9E7' /* haze-80 */],
-    [S - 1, '#ECE9E7' /* haze-80 */], [S - 0.25, '#F9C6C4' /* ember-40 */], [S + 0.25, '#F9C6C4' /* ember-40 */], [S + 1, mn], [24, mn]];
   const stars = [[0, 1], [R - 0.75, 1], [R, 0], [S + 0.25, 0], [S + 1, 1], [24, 1]];
   const birds = [[0, 0], [R - 0.5, 0], [R, 1], [S, 1], [S + 0.75, 0], [24, 0]];
   const sun = [[0, HIDE_L], [R - 0.5, HIDE_L], ...arc(R, S), [S + 0.5, HIDE_R], [24, HIDE_R]];
@@ -118,14 +113,11 @@ export function buildBlock({ rise, set, nowHours, lead = LEAD_SECONDS }) {
     START,
     `    /* Erzeugt von .github/daytime/build.mjs – Sonne ${fmt(R)}–${fmt(S)}, Stand ${fmt(nowHours)} (Wiener Zeit) */`,
     keyframes('tod-sky', sky, 'background-color'),
-    keyframes('tod-c1', band('#ECE9E7' /* haze-80 */), 'color'),
-    keyframes('tod-c2', band('#E7E4E2' /* haze-100 */), 'color'),
-    keyframes('tod-c3', glow, 'color'),
     keyframes('tod-stars', stars, 'opacity'),
     keyframes('tod-birds', birds, 'opacity'),
     keyframes('tod-sun', sun, 'transform'),
     keyframes('tod-moon', moon, 'transform'),
-    `    body,.sun,.moon,.night,.fireflies,.birds,.c1 svg,.c2 svg,.c3 svg{ animation-delay:-${delay}s }`,
+    `    body,.sun,.moon,.night,.fireflies,.birds{ animation-delay:-${delay}s }`,
     `    ${END}`,
   ].join('\n');
 }
