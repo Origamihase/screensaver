@@ -49,14 +49,15 @@
     }
 
     .clouds{z-index:1}
-    .sun,.moon,.night{z-index:1}
+    .sun,.moon,.night{z-index:0}   /* hinter den Bergketten */
     .fireflies{z-index:4}
     .meadow-base,.horizon{z-index:2}
     .hills{z-index:3}
     .birds{z-index:4}
     .logo-mark{z-index:5}
 
-    /* ========= 3) Wolken (HAZE) ========= */
+    /* ========= 3) Ferne Bergketten (HAZE) =========
+       Drei Ketten in Haze-Tönen; Sonne, Mond und Sterne ziehen hinter ihnen vorbei. */
     .clouds{
       position:absolute; left:0; right:0; top:0;
       height:42%;
@@ -72,9 +73,9 @@
     }
     .cloud svg{width:50%; height:100%; flex:0 0 50%; shape-rendering:geometricPrecision; fill:currentColor}
 
-    .c1{ color:var(--haze-80); height:22%; height:22vh; top:8%; top:8vh; animation:drift 110s linear infinite }
-    .c2{ color:var(--haze-100);height:21%; height:21vh; top:14%; top:14vh; animation:drift 85s  linear infinite reverse }
-    .c3{ color:var(--haze-80); height:21%; height:21vh; top:20%; top:20vh; animation:drift 70s  linear infinite }
+    .c1{ color:var(--haze-80); height:26%; height:26vh; top:14%; top:14vh; animation:drift 110s linear infinite }
+    .c2{ color:var(--haze-100);height:22%; height:22vh; top:19%; top:19vh; animation:drift 85s  linear infinite reverse }
+    .c3{ color:var(--haze-80); height:18%; height:18vh; top:24%; top:24vh; animation:drift 70s  linear infinite }
 
     @keyframes drift{from{transform:translateX(0)} to{transform:translateX(-50%)}}
 
@@ -237,34 +238,34 @@
       0%{ transform:translate(-35vw,26vh) }
       27.083%{ transform:translate(-35vw,26vh) }
       29.167%{ transform:translate(-32.0vw,2.0vh) }
-      34.375%{ transform:translate(-24.0vw,-4.9vh) }
-      39.583%{ transform:translate(-16.0vw,-10.7vh) }
-      44.792%{ transform:translate(-8.0vw,-14.6vh) }
-      50%{ transform:translate(0.0vw,-16.0vh) }
-      55.208%{ transform:translate(8.0vw,-14.6vh) }
-      60.417%{ transform:translate(16.0vw,-10.7vh) }
-      65.625%{ transform:translate(24.0vw,-4.9vh) }
+      34.375%{ transform:translate(-24.0vw,-6.0vh) }
+      39.583%{ transform:translate(-16.0vw,-12.8vh) }
+      44.792%{ transform:translate(-8.0vw,-17.4vh) }
+      50%{ transform:translate(0.0vw,-19.0vh) }
+      55.208%{ transform:translate(8.0vw,-17.4vh) }
+      60.417%{ transform:translate(16.0vw,-12.8vh) }
+      65.625%{ transform:translate(24.0vw,-6.0vh) }
       70.833%{ transform:translate(32.0vw,2.0vh) }
       72.917%{ transform:translate(35vw,26vh) }
       100%{ transform:translate(35vw,26vh) }
     }
     @keyframes tod-moon{
-      0%{ transform:translate(0.0vw,-16.0vh) }
-      4.34%{ transform:translate(5.3vw,-15.4vh) }
-      8.681%{ transform:translate(10.7vw,-13.6vh) }
-      13.021%{ transform:translate(16.0vw,-10.7vh) }
-      17.361%{ transform:translate(21.3vw,-7.0vh) }
-      21.701%{ transform:translate(26.7vw,-2.7vh) }
+      0%{ transform:translate(0.0vw,-19.0vh) }
+      4.34%{ transform:translate(5.3vw,-18.3vh) }
+      8.681%{ transform:translate(10.7vw,-16.2vh) }
+      13.021%{ transform:translate(16.0vw,-12.8vh) }
+      17.361%{ transform:translate(21.3vw,-8.5vh) }
+      21.701%{ transform:translate(26.7vw,-3.4vh) }
       26.042%{ transform:translate(32.0vw,2.0vh) }
       28.125%{ transform:translate(35vw,26vh) }
       71.875%{ transform:translate(-35vw,26vh) }
       73.958%{ transform:translate(-32.0vw,2.0vh) }
-      78.299%{ transform:translate(-26.7vw,-2.7vh) }
-      82.639%{ transform:translate(-21.3vw,-7.0vh) }
-      86.979%{ transform:translate(-16.0vw,-10.7vh) }
-      91.319%{ transform:translate(-10.7vw,-13.6vh) }
-      95.66%{ transform:translate(-5.3vw,-15.4vh) }
-      100%{ transform:translate(0.0vw,-16.0vh) }
+      78.299%{ transform:translate(-26.7vw,-3.4vh) }
+      82.639%{ transform:translate(-21.3vw,-8.5vh) }
+      86.979%{ transform:translate(-16.0vw,-12.8vh) }
+      91.319%{ transform:translate(-10.7vw,-16.2vh) }
+      95.66%{ transform:translate(-5.3vw,-18.3vh) }
+      100%{ transform:translate(0.0vw,-19.0vh) }
     }
     body,.sun,.moon,.night,.fireflies,.birds,.c1 svg,.c2 svg,.c3 svg{ animation-delay:-43200s }
     /* @daytime:end */
@@ -283,7 +284,7 @@
       will-change:transform; animation:hill 140s linear infinite;
     }
     .horizon svg{width:50%; height:100%; flex:0 0 50%; shape-rendering:geometricPrecision; fill:currentColor}
-    .hills{ position:absolute; left:0; right:0; bottom:0; height:60%; height:60vh; min-height:560px; pointer-events:none; contain:layout paint }
+    .hills{ position:absolute; left:0; right:0; bottom:0; height:60%; height:60vh; pointer-events:none; contain:layout paint }
     .hill{
       position:absolute; left:0; bottom:0;
       width:200%; display:flex; will-change:transform;
@@ -291,10 +292,10 @@
     .hill svg{width:50%; height:100%; flex:0 0 50%; shape-rendering:geometricPrecision; fill:currentColor}
 
     .h1{ color:var(--vanguard-70); height:125%; bottom:0; animation:hill 70s linear infinite }
-    /* Vorderster Hügel (Vanguard 100) liegt immer hinter dem ganzen Logo:
-       Sein tiefstes Tal liegt bei 42,3 % seiner Höhe über dem Boden. Mit mindestens
-       540 px Höhe sind das ≥ 228 px – über der Logo-Oberkante (96 px + 96 px Abstand). */
-    .h2{ color:var(--vanguard-100);height:96.67%; min-height:540px; bottom:0; animation:hill 52s linear infinite reverse }
+    /* Vorderster Hügel (Vanguard 100) liegt immer hinter dem ganzen Logo: Sein tiefstes Tal
+       liegt bei 24,5 % der Bildschirmhöhe. Die Logo-Größe passt sich deshalb der Höhe an
+       (siehe Logo: 96 px ab 900 px Höhe, darunter 64 px, unter 600 px 40 px). */
+    .h2{ color:var(--vanguard-100);height:96.67%; bottom:0; animation:hill 52s linear infinite reverse }
 
     @keyframes hill{from{transform:translateX(0)} to{transform:translateX(-50%)}}
 
@@ -372,7 +373,8 @@
       pointer-events:none;
     }
     .logo-mark svg{ width:100%; height:100%; display:block; fill:var(--haze-100) }
-    @media (max-width:1200px){ .logo-mark{ bottom:64px; width:64px; height:64px } }
+    @media (max-width:1200px), (max-height:900px){ .logo-mark{ bottom:64px; width:64px; height:64px } }
+    @media (max-height:600px){ .logo-mark{ bottom:40px; width:40px; height:40px } }
 
     /* ========= 7) Reduced Motion ========= */
     @media (prefers-reduced-motion: reduce){
