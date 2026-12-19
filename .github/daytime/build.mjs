@@ -81,7 +81,7 @@ function arc(from, to, steps = 8) {
   const pts = [];
   for (let i = 0; i <= steps; i++) {
     const t = i / steps;
-    const x = -32 + 64 * t, y = 2 - 18 * Math.sin(Math.PI * t);
+    const x = -32 + 64 * t, y = 2 - 21 * Math.sin(Math.PI * t);
     pts.push([from + (to - from) * t, `translate(${x.toFixed(1)}vw,${y.toFixed(1)}vh)`]);
   }
   return pts;
@@ -94,9 +94,11 @@ export function buildBlock({ rise, set, nowHours, lead = LEAD_SECONDS }) {
 
   const sky = [[0, ch], [R - 0.75, ch], [R, '#E7E4E2' /* haze-100 */], [R + 0.75, '#F3F1F0' /* haze-50 */],
     [S - 1, '#F3F1F0' /* haze-50 */], [S - 0.25, '#E7E4E2' /* haze-100 */], [S + 0.25, '#E7E4E2' /* haze-100 */], [S + 1, ch], [24, ch]];
-  const band = (day) => [[0, ch], [R - 0.75, ch], [R, day], [S + 0.25, day], [S + 1, ch], [24, ch]];
-  const glow = [[0, ch], [R - 0.75, ch], [R, '#F9C6C4' /* ember-40 */], [R + 0.75, '#ECE9E7' /* haze-80 */],
-    [S - 1, '#ECE9E7' /* haze-80 */], [S - 0.25, '#F9C6C4' /* ember-40 */], [S + 0.25, '#F9C6C4' /* ember-40 */], [S + 1, ch], [24, ch]];
+  // Bergketten: tagsüber Haze, nachts im Himmelston (dunkle Silhouette, die Mond und Sterne verdeckt)
+  const mn = ch;
+  const band = (day) => [[0, mn], [R - 0.75, mn], [R, day], [S + 0.25, day], [S + 1, mn], [24, mn]];
+  const glow = [[0, mn], [R - 0.75, mn], [R, '#F9C6C4' /* ember-40 */], [R + 0.75, '#ECE9E7' /* haze-80 */],
+    [S - 1, '#ECE9E7' /* haze-80 */], [S - 0.25, '#F9C6C4' /* ember-40 */], [S + 0.25, '#F9C6C4' /* ember-40 */], [S + 1, mn], [24, mn]];
   const stars = [[0, 1], [R - 0.75, 1], [R, 0], [S + 0.25, 0], [S + 1, 1], [24, 1]];
   const birds = [[0, 0], [R - 0.5, 0], [R, 1], [S, 1], [S + 0.75, 0], [24, 0]];
   const sun = [[0, HIDE_L], [R - 0.5, HIDE_L], ...arc(R, S), [S + 0.5, HIDE_R], [24, HIDE_R]];
@@ -105,7 +107,7 @@ export function buildBlock({ rise, set, nowHours, lead = LEAD_SECONDS }) {
   const m0 = S + 0.75, m1 = R + 24 - 0.75;
   const moonArc = arc(m0, m1, 12);
   const at = (h) => { // Position auf der Mondbahn zur Stunde h (m0 <= h <= m1)
-    const t = (h - m0) / (m1 - m0), x = -32 + 64 * t, y = 2 - 18 * Math.sin(Math.PI * t);
+    const t = (h - m0) / (m1 - m0), x = -32 + 64 * t, y = 2 - 21 * Math.sin(Math.PI * t);
     return `translate(${x.toFixed(1)}vw,${y.toFixed(1)}vh)`;
   };
   const moon = [[0, at(24)], ...moonArc.filter(([h]) => h > 24).map(([h, v]) => [h - 24, v]),
