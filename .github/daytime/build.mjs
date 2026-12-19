@@ -39,6 +39,45 @@ export function sunTimes(date, lat = LAT, lon = LON) {
   return { rise: new Date(toMs(jTransit - w / 360)), set: new Date(toMs(jTransit + w / 360)) };
 }
 
+// Sonnenstand (Höhe und Azimut in Grad, Azimut von Nord über Ost) nach dem NOAA-Algorithmus.
+// Genauigkeit etwa 0,1° – mehr als genug für die Darstellung.
+export function solarPosition(date, lat = LAT, lon = LON) {
+  const jc = (date.getTime() / 86400000 + 2440587.5 - 2451545) / 36525;
+  const L0 = (280.46646 + jc * (36000.76983 + jc * 0.0003032)) % 360;
+  const M = 357.52911 + jc * (35999.05029 - 0.0001537 * jc);
+  const e = 0.016708634 - jc * (0.000042037 + 0.0000001267 * jc);
+  const C = Math.sin(rad(M)) * (1.914602 - jc * (0.004817 + 0.000014 * jc))
+    + Math.sin(rad(2 * M)) * (0.019993 - 0.000101 * jc) + Math.sin(rad(3 * M)) * 0.000289;
+  const omega = 125.04 - 1934.136 * jc;
+  const lambda = L0 + C - 0.00569 - 0.00478 * Math.sin(rad(omega));
+  const eps0 = 23 + (26 + (21.448 - jc * (46.815 + jc * (0.00059 - jc * 0.001813))) / 60) / 60;
+  const eps = eps0 + 0.00256 * Math.cos(rad(omega));
+  const decl = deg(Math.asin(Math.sin(rad(eps)) * Math.sin(rad(lambda))));
+  const y = Math.tan(rad(eps / 2)) ** 2;
+  const eqTime = 4 * deg(y * Math.sin(2 * rad(L0)) - 2 * e * Math.sin(rad(M))
+    + 4 * e * y * Math.sin(rad(M)) * Math.cos(2 * rad(L0))
+    - 0.5 * y * y * Math.sin(4 * rad(L0)) - 1.25 * e * e * Math.sin(2 * rad(M)));   // Minuten
+  const utcMin = (date.getTime() / 60000) % 1440;
+  const ha = ((((utcMin + eqTime + 4 * lon) / 4) % 360) + 360) % 360 - 180;                  // Stundenwinkel
+  const cosZ = Math.sin(rad(lat)) * Math.sin(rad(decl)) + Math.cos(rad(lat)) * Math.cos(rad(decl)) * Math.cos(rad(ha));
+  const zen = Math.acos(Math.max(-1, Math.min(1, cosZ)));
+  const alt = 90 - deg(zen);
+  let az = deg(Math.acos(Math.max(-1, Math.min(1,
+    (Math.sin(rad(lat)) * Math.cos(zen) - Math.sin(rad(decl))) / (Math.cos(rad(lat)) * Math.sin(zen))))));
+  az = ha > 0 ? (az + 180) % 360 : (540 - az) % 360;
+  return { alt, az };
+}
+
+// Sonnenstand → Bildschirm. Blick nach Süden: Osten links, Westen rechts.
+// x: 0,25 vw pro Grad Azimut (Sommeraufgang bei 52° → −32 vw).
+// y: Höhe mit Wurzel-Skala, damit die tiefe Wintersonne (18° zu Mittag) frei über den Hügeln
+// steht; 65° Mittagshöhe im Juni → −21 vh. Unter dem Horizont sinkt sie rasch hinter die Hügel.
+export function sunScreen({ alt, az }) {
+  const x = (az - 180) * 0.25;
+  const y = alt >= 0 ? 2 - 23 * Math.sqrt(alt / 65) : Math.min(26, 2 - alt * 3);
+  return `translate(${x.toFixed(1)}vw,${y.toFixed(1)}vh)`;
+}
+
 // Mondphase: Alter seit Neumond (Tage) und beleuchteter Anteil, aus dem mittleren synodischen Monat.
 // Bezug: Neumond am 6. Januar 2000, 18:14 UTC. Genauigkeit etwa ±0,5 Tage – für die Darstellung genügt das.
 const SYNODIC = 29.530588853;
@@ -87,7 +126,7 @@ function arc(from, to, steps = 8) {
   return pts;
 }
 
-export function buildBlock({ rise, set, nowHours, lead = LEAD_SECONDS }) {
+export function buildBlock({ rise, set, nowHours, lead = LEAD_SECONDS, sunAt }) {
   const R = rise, S = set;
   const HIDE_L = 'translate(-35vw,26vh)', HIDE_R = 'translate(35vw,26vh)';
   const ch = '#282828' /* charcoal-100 */;
@@ -96,7 +135,16 @@ export function buildBlock({ rise, set, nowHours, lead = LEAD_SECONDS }) {
     [S - 1, '#F3F1F0' /* haze-50 */], [S - 0.25, '#E7E4E2' /* haze-100 */], [S + 0.25, '#E7E4E2' /* haze-100 */], [S + 1, ch], [24, ch]];
   const stars = [[0, 1], [R - 0.75, 1], [R, 0], [S + 0.25, 0], [S + 1, 1], [24, 1]];
   const birds = [[0, 0], [R - 0.5, 0], [R, 1], [S, 1], [S + 0.75, 0], [24, 0]];
-  const sun = [[0, HIDE_L], [R - 0.5, HIDE_L], ...arc(R, S), [S + 0.5, HIDE_R], [24, HIDE_R]];
+  let sun;
+  if (sunAt) {
+    // Echter Sonnenstand: Stützpunkt jede Viertelstunde von ½ h vor Aufgang bis ½ h nach Untergang
+    const path = [];
+    for (let h = R - 0.5; h < S + 0.5; h += 0.25) path.push([h, sunScreen(sunAt(h))]);
+    path.push([S + 0.5, sunScreen(sunAt(S + 0.5))]);
+    sun = [[0, path[0][1]], ...path, [24, path[path.length - 1][1]]];
+  } else {
+    sun = [[0, HIDE_L], [R - 0.5, HIDE_L], ...arc(R, S), [S + 0.5, HIDE_R], [24, HIDE_R]];
+  }
 
   // Mond: Bahn von kurz nach Sonnenuntergang bis kurz vor Sonnenaufgang (über Mitternacht)
   const m0 = S + 0.75, m1 = R + 24 - 0.75;
@@ -135,7 +183,12 @@ if (isMain) {
     moon = moonPhase(now);
     const noon = new Date(now); noon.setUTCHours(11, 0, 0, 0);
     const { rise, set } = sunTimes(noon);
-    opts = { rise: localHours(rise), set: localHours(set), nowHours: localHours(now) };
+    const R = localHours(rise);
+    // Ortszeit h → Zeitpunkt (zwischen Auf- und Untergang gibt es keine Zeitumstellung)
+    const sunAt = (h) => solarPosition(new Date(rise.getTime() + (h - R) * 3600000));
+    opts = { rise: R, set: localHours(set), nowHours: localHours(now), sunAt };
+    const p = solarPosition(now);
+    console.log(`Sonnenstand jetzt: Höhe ${p.alt.toFixed(1)}°, Azimut ${p.az.toFixed(1)}°`);
   }
   const html = fs.readFileSync(file, 'utf8');
   const a = html.indexOf(START), b = html.indexOf(END);
