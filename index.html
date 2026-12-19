@@ -48,36 +48,13 @@
       min-height:100vh;
     }
 
-    .clouds{z-index:1}
-    .sun,.moon,.night{z-index:0}   /* hinter den Bergketten */
+    .sun,.moon,.night{z-index:0}   /* hinter Horizont und Hügeln */
     .fireflies{z-index:4}
     .meadow-base,.horizon{z-index:2}
     .hills{z-index:3}
     .birds{z-index:4}
     .logo-mark{z-index:5}
 
-    /* ========= 3) Ferne Bergketten (HAZE) =========
-       Drei Ketten in Haze-Tönen; Sonne, Mond und Sterne ziehen hinter ihnen vorbei. */
-    .clouds{
-      position:absolute; left:0; right:0; top:0;
-      height:42%;
-      height:42vh;
-      pointer-events:none;
-      contain:layout paint;
-    }
-    .cloud{
-      position:absolute; left:0; top:0;
-      width:200%; display:flex;
-      will-change:transform;
-
-    }
-    .cloud svg{width:50%; height:100%; flex:0 0 50%; shape-rendering:geometricPrecision; fill:currentColor}
-
-    .c1{ color:var(--haze-80); height:26%; height:26vh; top:14%; top:14vh; animation:drift 110s linear infinite }
-    .c2{ color:var(--haze-100);height:22%; height:22vh; top:19%; top:19vh; animation:drift 85s  linear infinite reverse }
-    .c3{ color:var(--haze-80); height:18%; height:18vh; top:24%; top:24vh; animation:drift 70s  linear infinite }
-
-    @keyframes drift{from{transform:translateX(0)} to{transform:translateX(-50%)}}
 
     /* Sonne: Ember nur als Akzent, halb hinter dem Horizont */
     .sun{
@@ -167,13 +144,10 @@
        Ohne JavaScript kennt die Seite die Uhrzeit nicht. Der Tagesablauf ist deshalb eine
        24-Stunden-Animation; beim Deploy (alle 30 Minuten) setzt .github/daytime/build.mjs
        Keyframes (echte Sonnenzeiten für Wien) und Startpunkt (Wiener Uhrzeit inkl. Sommerzeit). */
-    body,.sun,.moon,.night,.fireflies,.birds,.c1 svg,.c2 svg,.c3 svg{
+    body,.sun,.moon,.night,.fireflies,.birds{
       animation-duration:86400s; animation-timing-function:linear; animation-iteration-count:infinite;
     }
     body{ animation-name:tod-sky }
-    .c1 svg{ animation-name:tod-c1 }
-    .c2 svg{ animation-name:tod-c2 }
-    .c3 svg{ animation-name:tod-c3 }
     .night,.fireflies{ animation-name:tod-stars }
     .birds{ animation-name:tod-birds }
     .sun{ animation-name:tod-sun }
@@ -190,33 +164,6 @@
       71.875%{ background-color:#E7E4E2 }
       75%{ background-color:#282828 }
       100%{ background-color:#282828 }
-    }
-    @keyframes tod-c1{
-      0%{ color:#282828 }
-      26.042%{ color:#282828 }
-      29.167%{ color:#ECE9E7 }
-      71.875%{ color:#ECE9E7 }
-      75%{ color:#282828 }
-      100%{ color:#282828 }
-    }
-    @keyframes tod-c2{
-      0%{ color:#282828 }
-      26.042%{ color:#282828 }
-      29.167%{ color:#E7E4E2 }
-      71.875%{ color:#E7E4E2 }
-      75%{ color:#282828 }
-      100%{ color:#282828 }
-    }
-    @keyframes tod-c3{
-      0%{ color:#282828 }
-      26.042%{ color:#282828 }
-      29.167%{ color:#F9C6C4 }
-      32.292%{ color:#ECE9E7 }
-      66.667%{ color:#ECE9E7 }
-      69.792%{ color:#F9C6C4 }
-      71.875%{ color:#F9C6C4 }
-      75%{ color:#282828 }
-      100%{ color:#282828 }
     }
     @keyframes tod-stars{
       0%{ opacity:1 }
@@ -267,7 +214,7 @@
       95.66%{ transform:translate(-5.3vw,-18.3vh) }
       100%{ transform:translate(0.0vw,-19.0vh) }
     }
-    body,.sun,.moon,.night,.fireflies,.birds,.c1 svg,.c2 svg,.c3 svg{ animation-delay:-43200s }
+    body,.sun,.moon,.night,.fireflies,.birds{ animation-delay:-43200s }
     /* @daytime:end */
 
     /* ========= 4) Wiese (VANGUARD) ========= */
@@ -378,7 +325,7 @@
 
     /* ========= 7) Reduced Motion ========= */
     @media (prefers-reduced-motion: reduce){
-      .cloud, .hill, .horizon, .flock, .flock svg, .flock .wings,
+      .hill, .horizon, .flock, .flock svg, .flock .wings,
       .twinkle, .shooting, .fly{ animation: none !important; }
     }
   </style>
@@ -394,15 +341,6 @@
       </symbol>
       <symbol id="bird-body" viewBox="0 0 24 24" overflow="visible">
         <path d="M7.4,12.3 C7.6,11.5 8.4,11.2 9.1,11.5 L9.9,12 C11.4,11.7 13.2,11.8 14.6,12.3 L17.2,11.4 L16.6,12.9 L17.2,14.2 L14.4,13.5 C12.8,14 10.9,13.9 9.6,13.3 C8.9,13.4 8.1,13.2 7.6,12.8 L6.6,12.7 Z"/>
-      </symbol>
-      <symbol id="cloud1" viewBox="0 0 1200 160">
-        <path d="M0,50 C150,50 150,95 300,95 C475,95 475,40 650,40 C800,40 800,90 950,90 C1075,90 1075,50 1200,50 L1200,160 L0,160 Z"/>
-      </symbol>
-      <symbol id="cloud2" viewBox="0 0 1200 160">
-        <path d="M0,95 C175,95 175,55 350,55 C525,55 525,100 700,100 C850,100 850,60 1000,60 C1100,60 1100,95 1200,95 L1200,160 L0,160 Z"/>
-      </symbol>
-      <symbol id="cloud3" viewBox="0 0 1200 160">
-        <path d="M0,100 C150,100 150,70 300,70 C500,70 500,108 700,108 C850,108 850,72 1000,72 C1100,72 1100,100 1200,100 L1200,160 L0,160 Z"/>
       </symbol>
       <symbol id="hill1" viewBox="0 0 1200 400">
         <path d="M0,135 C150,135 150,185 300,185 C475,185 475,128 650,128 C800,128 800,180 950,180 C1075,180 1075,135 1200,135 L1200,400 L0,400 Z"/>
@@ -421,20 +359,6 @@
 
   <main class="scene" aria-label="Beruhigender, dynamischer Screensaver">
     <!-- Wolken (HAZE) -->
-    <div class="clouds" aria-hidden="true">
-      <div class="cloud c1">
-        <svg viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true"><use href="#cloud1" xlink:href="#cloud1"/></svg>
-        <svg viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true"><use href="#cloud1" xlink:href="#cloud1"/></svg>
-      </div>
-      <div class="cloud c2">
-        <svg viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true"><use href="#cloud2" xlink:href="#cloud2"/></svg>
-        <svg viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true"><use href="#cloud2" xlink:href="#cloud2"/></svg>
-      </div>
-      <div class="cloud c3">
-        <svg viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true"><use href="#cloud3" xlink:href="#cloud3"/></svg>
-        <svg viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true"><use href="#cloud3" xlink:href="#cloud3"/></svg>
-      </div>
-    </div>
 
     <!-- Nachthimmel: Sterne, funkelnde Sterne, Sternschnuppen -->
     <div class="night" aria-hidden="true">

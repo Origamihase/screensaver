@@ -35,7 +35,7 @@ npm run check
 
 ## Tageszeit
 
-Die Szene folgt der Tageszeit in Wien: Morgenrot, Tag mit wandernder Sonne, Abendrot und Nacht mit Mond und Sternen. Sonnenauf- und -untergang entsprechen den echten Zeiten des jeweiligen Tages.
+Die Szene folgt der Tageszeit in Wien: Morgen- und Abenddämmerung, Tag mit wandernder Sonne und Nacht mit Mond und Sternen. Sonnenauf- und -untergang entsprechen den echten Zeiten des jeweiligen Tages.
 
 Weil der TV-Browser kein JavaScript ausführt, kennt die Seite die Uhrzeit nicht selbst. Der Tagesablauf ist deshalb eine 24-Stunden-CSS-Animation. Der Deploy-Workflow wird alle 15 Minuten von einem externen Taktgeber gestartet und setzt mit [`build.mjs`](.github/daytime/build.mjs) die Keyframes für die heutigen Sonnenzeiten und den Startpunkt auf die aktuelle Wiener Uhrzeit. Die Zeitzone `Europe/Vienna` berücksichtigt die Sommerzeit automatisch. Die Seite im Repo enthält einen Standardstand (12:00 Uhr, Sonne 07:00–17:00 Uhr).
 
